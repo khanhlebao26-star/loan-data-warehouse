@@ -1,8 +1,28 @@
 # Loan Data Warehouse
 
-A learning project that builds a small loan and payment data warehouse using Python, pandas, PostgreSQL, Docker Compose, and SQL.
+**An end-to-end data engineering project that transforms synthetic loan and payment data into an analytical warehouse.**
 
-The project generates fictional CSV data, loads it into staging tables, checks data quality, transforms valid records into a dimensional model, and runs SQL reports.
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+> Synthetic data only. No real customer or financial records are used.
+
+## Contents
+
+- [Project goals](#project-goals)
+- [Data pipeline](#data-pipeline)
+- [Technology](#technology)
+- [Repository structure](#repository-structure)
+- [Synthetic input data](#synthetic-input-data)
+- [Warehouse model](#warehouse-model)
+- [Data definitions and limitations](#data-definitions-and-limitations)
+- [Prerequisites](#prerequisites)
+- [Setup](#setup)
+- [Run the pipeline](#run-the-pipeline)
+- [Expected row counts](#expected-row-counts)
+- [Stop PostgreSQL](#stop-postgresql)
+- [Future improvements](#future-improvements)
 
 ## Project goals
 
@@ -15,26 +35,17 @@ The warehouse supports questions such as:
 
 This project focuses on Python, SQL, ETL, data quality, and dimensional modeling. It does not use machine learning or real customer data.
 
-## Architecture
+## Data pipeline
 
-```text
-Synthetic CSV files
-        |
-        v
-Python / pandas full refresh
-        |
-        v
-PostgreSQL staging schema
-        |
-        +--> SQL data quality checks
-        |
-        v
-PostgreSQL warehouse schema
-  dimensions and fact tables
-        |
-        v
-SQL reports
-```
+````mermaid
+flowchart LR
+    A[Generated CSV files] --> B[Python and pandas]
+    B --> C[PostgreSQL staging]
+    C --> D[SQL data quality checks]
+    D --> E[Warehouse dimensions and facts]
+    E --> F[SQL reports]
+```s
+````
 
 ## Technology
 
@@ -108,6 +119,18 @@ The warehouse uses two PostgreSQL schemas:
 | `dw.fact_payment` | One row per scheduled installment |
 
 An unpaid scheduled installment is retained in `dw.fact_payment` with `paid_date` and `payment_amount` set to `NULL`.
+
+### Entity relationships
+
+```mermaid
+erDiagram
+    DIM_CUSTOMER ||--o{ FACT_LOAN : has
+    DIM_PRODUCT ||--o{ FACT_LOAN : classifies
+    DIM_DATE ||--o{ FACT_LOAN : loan_date
+    FACT_LOAN ||--o{ FACT_PAYMENT : schedules
+    DIM_DATE ||--o{ FACT_PAYMENT : due_date
+    DIM_DATE ||--o{ FACT_PAYMENT : paid_date
+```
 
 ## Data definitions and limitations
 
